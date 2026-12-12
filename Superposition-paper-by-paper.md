@@ -16,9 +16,38 @@
 
 Five ideas in two dimensions, from the interactive page's own simulation (evenly spaced arrows, one shared bias tuned). Lower is better: packing wins until ideas are present all the time.
 
+<details><summary>The whole argument on one screen</summary>
+<table>
+<tr><th>Question</th><th>Short answer</th><th>Chapter</th></tr>
+<tr><td>Can a network store more ideas than dimensions?</td><td>Yes, when ideas are rare</td><td>1</td></tr>
+<tr><td>Can we unpack them?</td><td>Partly, with a sparse dictionary</td><td>2</td></tr>
+<tr><td>How do you make the dictionary sparse?</td><td>Count active latents, don’t shrink them</td><td>3</td></tr>
+<tr><td>Does sparsity distort the answer?</td><td>Yes: it rewards absorption</td><td>4</td></tr>
+<tr><td>Is there one true dictionary?</td><td>Not at the level of single latents</td><td>5</td></tr>
+<tr><td>Is it useful?</td><td>Not yet where labels exist</td><td>6</td></tr>
+<tr><td>Was the premise wrong?</td><td>Contested; depends on what “clean” measures</td><td>7</td></tr>
+<tr><td>What would settle it?</td><td>Tests with an answer key and opposite predictions</td><td>8</td></tr>
+</table></details>
+<details><summary>Words used on this page</summary>
+<table>
+<tr><td><b>Feature</b></td><td>One thing the network tracks, pictured as a direction in its activation space.</td></tr>
+<tr><td><b>Superposition</b></td><td>Storing more features than there are dimensions, by letting their directions overlap.</td></tr>
+<tr><td><b>Polysemantic</b></td><td>A neuron that responds to several unrelated things. A symptom, with more than one possible cause.</td></tr>
+<tr><td><b>Interference</b></td><td>Leak from one active feature into another’s read-out, through the overlap of their directions.</td></tr>
+<tr><td><b>SAE</b></td><td>Sparse autoencoder: rewrites activations as a few entries from a long learned list.</td></tr>
+<tr><td><b>Latent</b></td><td>One entry in an SAE’s list: a direction plus a rule for when it switches on.</td></tr>
+<tr><td><b>L0 and L1</b></td><td>L0 counts the active latents; L1 adds up their strengths. Penalising L1 is easier to train but shrinks values.</td></tr>
+<tr><td><b>Absorption</b></td><td>A general latent goes silent where a specific one fires instead, which saves a latent.</td></tr>
+<tr><td><b>Hedging</b></td><td>A too-narrow SAE mixes pieces of correlated features into one latent.</td></tr>
+<tr><td><b>Probe</b></td><td>A simple classifier read from activations. Dense uses every dimension; k-sparse uses only k latents.</td></tr>
+<tr><td><b>OOD</b></td><td>Out of distribution: tested on data that differ from the training data, such as a new language.</td></tr>
+<tr><td><b>MCC</b></td><td>Pair each true feature with one latent, then average the correlations. 1 means perfect recovery. Needs an answer key.</td></tr>
+</table></details>
+
 ## Why would a network overlap its ideas?
 
 <p><a href="https://transformer-circuits.pub/2022/toy_model/">Elhage et al. 2022, Toy Models of Superposition</a></p>
+<p><b>In one line:</b> Rare ideas can share dimensions because they seldom collide, and the ReLU filters the small leak that is left.</p>
 <p>A <b>feature</b> is one thing the network tracks, such as “this is Arabic” or “floppy ear”. In this picture each feature is a <b>direction</b>, and how strongly it is present is the distance along that direction.</p>
 <p>In two dimensions only two arrows can be at right angles. Add a third and it must lean on the others. That leaning is <b>interference</b>: when one idea is present, the others seem slightly present too.</p>
 
@@ -89,6 +118,7 @@ Dᵢ = ‖Wᵢ‖² / Σⱼ (Ŵᵢ · Wⱼ)²        Ŵᵢ = Wᵢ / ‖Wᵢ‖
 ## Can we unpack the ideas again?
 
 <p><a href="https://transformer-circuits.pub/2023/monosemantic-features">Bricken et al. 2023, Towards Monosemanticity</a></p>
+<p><b>In one line:</b> Sparsity is what makes unmixing possible. Polysemantic neurons are a symptom; superposition is only one possible cause.</p>
 <p>Suppose a room smells of coffee, rain and bread. You have only two sensors, so each reading is a blend. But if you knew that only one or two smells are ever present at once, you could often work out which. <b>Rarity is what makes unmixing possible.</b></p>
 <p>A <b>sparse autoencoder</b> (SAE) bets on exactly that. It takes the network’s activations and rewrites them using a much larger list of directions, under one rule: use as few as possible each time.</p>
 
@@ -117,6 +147,7 @@ each entry in the list is a “latent”
 ## How do you force “as few as possible”?
 
 <p><a href="https://arxiv.org/abs/2406.04093">Gao et al. 2024, TopK</a> · <a href="https://arxiv.org/abs/2407.14435">Rajamanoharan et al. 2024, JumpReLU</a></p>
+<p><b>In one line:</b> The L1 penalty shrinks every value it keeps. TopK and JumpReLU count active latents instead, so they keep what they keep at full strength.</p>
 <p>What you want to penalise is the <b>number</b> of active latents, called L0. But a count has no slope, so ordinary training cannot follow it downhill. The first SAEs penalised total strength instead, called L1. If you know lasso regression, it is the same trick with the same side effect.</p>
 
 | True strength a | L1 reports (penalty 1) | L0 reports (penalty 1) |
@@ -170,6 +201,7 @@ JumpReLU_θ(z) = z · H(z − θ)          H = step function
 ## Why does sparsity teach an SAE to lie?
 
 <p><a href="https://arxiv.org/abs/2409.14507">Chanin et al. 2024, A is for Absorption</a> · <a href="https://arxiv.org/abs/2503.17547">Bussmann et al. 2025, Matryoshka SAEs</a></p>
+<p><b>In one line:</b> Paying for every active latent rewards folding a general idea into its specific cases. Absorption is the optimum, not a training bug, and needs no superposition.</p>
 <p>This is the paper to understand properly, because the failure comes from the goal itself.</p>
 <p>Every time the word is “short”, it also starts with S. An honest dictionary would switch on both latents. But the SAE is paid to use fewer. So it bakes “starts with S” <i>into</i> the “short” latent, and teaches the S latent to stay quiet on that one word.</p>
 
@@ -229,6 +261,7 @@ absorbed: λ        per S-word        absorbed wins for every λ > 0
 ## Is there one true list of ideas?
 
 <p><a href="https://arxiv.org/abs/2502.04878">Leask et al. 2025, No Canonical Units</a> · <a href="https://arxiv.org/abs/2501.16615">Paulo &amp; Belrose 2025, Different Features</a></p>
+<p><b>In one line:</b> SAE size picks a resolution and the random seed picks a cut. Seeds can agree on a region of the space while disagreeing on its individual latents.</p>
 <p>We would like a list that is <b>complete</b> (nothing missing), <b>atomic</b> (nothing splits further) and <b>unique</b> (you get the same list each time). These two papers test each wish.</p>
 
 ### Work it by hand: three colours, three shapes
@@ -259,6 +292,7 @@ absorbed: λ        per S-word        absorbed wins for every λ > 0
 ## Does any of this help with a real task?
 
 <p><a href="https://arxiv.org/abs/2502.16681">Kantamneni et al. 2025</a> · <a href="https://deepmindsafetyresearch.medium.com/negative-results-for-sparse-autoencoders-on-downstream-tasks-and-deprioritising-sae-research-6cadcfc125b9">Smith et al. 2025, DeepMind</a></p>
+<p><b>In one line:</b> When you have labels, a plain dense probe still wins. The case for SAEs rests on finding what you didn’t know to look for.</p>
 <p>With no answer key, these teams asked something testable: if SAEs find real ideas, they should help predict things.</p>
 <p>The test is a <b>probe</b>: a simple classifier on the network’s activations. A <b>dense probe</b> uses every dimension. A <b>k-sparse SAE probe</b> may use only k latents.</p>
 
@@ -295,6 +329,7 @@ absorbed: λ        per S-word        absorbed wins for every λ > 0
 ## What if it was never tangled?
 
 <p><a href="https://already-clean.goodfire.com/">Cammarata 2026, Neural Networks Are Already Clean</a> (an informal essay and working hypothesis)</p>
+<p><b>In one line:</b> “Clean” depends on which side you read: what makes a neuron fire, or what it writes. Related things sharing a neuron fits both stories.</p>
 <p>The field reasoned: neurons look jumbled, so they must be packed, so we need SAEs. This essay attacks the first step.</p>
 <p>The famous exhibit is a neuron for “cats and cars”. Cammarata, who co-wrote the original claim, now says it looks for a <b>V shape</b>: fox faces, car fronts, pointed flames. The mixture wasn’t arbitrary. We hadn’t seen the pattern.</p>
 
