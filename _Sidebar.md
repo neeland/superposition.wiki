@@ -4,6 +4,7 @@
 - [[🧭 HF + Colab Learning Path|Learning-Path]]
 - [[▶ All Notebooks in Colab|Notebooks]]
 - [[📚 Papers & Models|Papers-and-Models]]
+- [[📖 Superposition, paper by paper|Superposition-paper-by-paper]]
 
 **Benchmarks: paper → result → reproduction**
 - [[00 · Quickstart: the debate|00 Quickstart - The Debate]] · [Colab](https://colab.research.google.com/github/neeland/superposition/blob/feature/initial-scaffold/notebooks/00_quickstart.ipynb)
